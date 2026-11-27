@@ -1,0 +1,53 @@
+{
+  "port": 8765,
+  "source": {
+    "type": "webcam",
+    "value": "0"
+  },
+  "last_pi_url": "http://192.168.31.189:8000/video_feed",
+  "confidence": 0.6,
+  "detect_enabled": true,
+  "gun_detect": true,
+  "gun_sensitivity": 0.4,
+  "record_evidence": true,
+  "rotation": 0,
+  "autostart": true,
+  "loop_video": true,
+  "auto_reconnect": true,
+  "jpeg_quality": 80,
+  "inference_size": 640,
+  "open_browser": true,
+  "overlay": true,
+  "demo_mode": false,
+  "camera": {
+    "host": "",
+    "port": 81,
+    "stream_path": "/stream",
+    "health_path": "/health"
+  },
+  "sonar": {
+    "enabled": true,
+    "mode": "live",
+    "host": "",
+    "port": 80,
+    "distance_path": "/distance",
+    "health_path": "/health",
+    "poll_ms": 500,
+    "timeout_s": 2.5,
+    "caution_cm": 200.0,
+    "warn_cm": 100.0,
+    "critical_cm": 50.0
+  },
+  "firearm": {
+    "enabled": false,
+    "model_path": "",
+    "confidence": 0.5,
+    "imgsz": 640
+  },
+  "evidence": {
+    "save_human": true,
+    "human_cooldown_s": 20.0,
+    "retention_days": 30,
+    "max_total_mb": 2048
+  }
+}

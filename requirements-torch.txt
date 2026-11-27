@@ -1,0 +1,5 @@
+# CPU-only PyTorch wheels (no CUDA, no NVIDIA GPU needed).
+# Tested in development with torch 2.14.1; any 2.x release supported by ultralytics 8.3.40 works.
+--index-url https://download.pytorch.org/whl/cpu
+torch>=2.2,<3
+torchvision>=0.17,<1

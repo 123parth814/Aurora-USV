@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devices · AURORA</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="8" fill="none" stroke="#3d8bff" stroke-width="1.5"/><path d="M17 17 L28 9" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="2" fill="#3fbf7f"/></svg>
+    <div><small class="org">TRINETRA FOUNDATION</small><h1>AURORA</h1>
+      <p>DEVICE &amp; SYSTEM CONFIGURATION</p></div>
+  </a>
+  <nav class="nav" aria-label="Console navigation">
+    <a href="/dashboard">Console</a><a href="/devices" class="on">Devices</a>
+    <a href="/network">Network</a><a href="/evidence-browser">Evidence</a>
+  </nav>
+  <div class="top-right"><span id="demoBadge" class="badge demo hidden">DEMO MODE</span>
+    <span id="modeBadge" class="badge nosrc">—</span>
+    <span id="clock" class="clock">--:--:--</span></div>
+</header>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<main class="page">
+  <section class="panel">
+    <h2>ESP32-CAM (video)</h2>
+    <div class="grid2">
+      <label class="field"><span>IP address or hostname</span>
+        <input id="camHost" type="text" placeholder="192.168.43.50 or aurora-cam.local" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>Stream port</span><input id="camPort" type="number" min="1" max="65535" value="81"></label>
+      <label class="field"><span>Stream path</span><input id="camStreamPath" type="text" value="/stream"></label>
+      <label class="field"><span>Health path</span><input id="camHealthPath" type="text" value="/health"></label>
+    </div>
+    <p class="hint">The firmware serves MJPEG on port 81 (<code>/stream</code>) and JSON health on
+      <code>/health</code>. Once flashed and powered from the boat's 5 V supply, the camera needs no USB cable.</p>
+    <div class="row">
+      <button id="btnCamSave" class="btn primary">Save &amp; connect camera</button>
+      <button id="btnCamTest" class="btn">Test camera health</button>
+      <a class="btn" href="/dashboard">Open console</a>
+    </div>
+    <div id="camResult" class="result hidden"></div>
+  </section>
+
+  <section class="panel" id="sonar">
+    <h2>ESP32 DEVKIT V1 + HC-SR04 (sonar)</h2>
+    <div class="grid2">
+      <label class="field"><span>IP address or hostname</span>
+        <input id="sonHost" type="text" placeholder="192.168.43.51 or aurora-sonar.local" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span>API port</span><input id="sonPort" type="number" min="1" max="65535" value="80"></label>
+      <label class="field"><span>Distance path</span><input id="sonDistancePath" type="text" value="/distance"></label>
+      <label class="field"><span>Health path</span><input id="sonHealthPath" type="text" value="/health"></label>
+      <label class="field"><span>Poll interval (ms)</span><input id="sonPoll" type="number" min="100" max="5000" value="500"></label>
+      <label class="field"><span>Timeout (s)</span><input id="sonTimeout" type="number" min="0.5" max="15" step="0.5" value="2.5"></label>
+      <label class="field"><span>Caution below (cm)</span><input id="sonCaution" type="number" min="1" max="500" value="200"></label>
+      <label class="field"><span>Warning below (cm)</span><input id="sonWarn" type="number" min="1" max="500" value="100"></label>
+      <label class="field"><span>Critical below (cm)</span><input id="sonCrit" type="number" min="1" max="500" value="50"></label>
+      <label class="field"><span>Mode</span>
+        <select id="sonMode"><option value="live">Live (hardware)</option>
+          <option value="demo">Demo (simulated)</option><option value="off">Off</option></select></label>
+    </div>
+    <p class="hint">Bands: <b>&gt; caution</b> NORMAL · <b>warn–caution</b> CAUTION · <b>critical–warn</b> WARNING ·
+      <b>&lt; critical</b> CRITICAL. The HC-SR04 is an air ultrasonic sensor, not imaging sonar.</p>
+    <label class="chk"><input id="sonEnabled" type="checkbox" checked> Sonar monitoring enabled</label>
+    <div class="row">
+      <button id="btnSonSave" class="btn primary">Save sonar settings</button>
+      <button id="btnSonTest" class="btn">Test /distance</button>
+    </div>
+    <div id="sonResult" class="result hidden"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Dedicated firearm model</h2>
+    <p class="hint">A general person model cannot detect firearms. Supply validated weights trained on
+      handgun / rifle / shotgun classes; until then the slot reports UNAVAILABLE and no weapon detection is claimed.
+      The pose heuristic on the console stays labelled <i>possible weapon</i>.</p>
+    <div class="grid2">
+      <label class="field"><span>Weights file (relative to models/ or absolute)</span>
+        <input id="faPath" type="text" placeholder="firearm_yolo11.pt" spellcheck="false"></label>
+      <label class="field"><span>Confidence threshold</span>
+        <input id="faConf" type="number" min="0.05" max="0.99" step="0.05" value="0.5"></label>
+      <label class="field"><span>Inference size</span>
+        <select id="faSize"><option>320</option><option>480</option><option selected>640</option></select></label>
+    </div>
+    <label class="chk"><input id="faEnabled" type="checkbox"> Enable dedicated firearm detection</label>
+    <div class="row"><button id="btnFaSave" class="btn primary">Apply model settings</button></div>
+    <div id="faStatus" class="result">—</div>
+  </section>
+
+  <section class="panel">
+    <h2>Evidence storage</h2>
+    <div class="grid2">
+      <label class="field"><span>Retention (days, 0 = keep)</span><input id="evDays" type="number" min="0" max="3650" value="30"></label>
+      <label class="field"><span>Maximum total size (MB)</span><input id="evMaxMb" type="number" min="0" value="2048"></label>
+      <label class="field"><span>Human snapshot interval (s)</span><input id="evHumanCd" type="number" min="1" max="3600" value="20"></label>
+    </div>
+    <label class="chk"><input id="evHuman" type="checkbox" checked> Save a snapshot when people are detected</label>
+    <div class="row">
+      <button id="btnEvSave" class="btn primary">Save storage settings</button>
+      <button id="btnEvPurge" class="btn">Apply retention now</button>
+    </div>
+    <div id="evResult" class="result hidden"></div>
+  </section>
+
+  <section class="panel">
+    <h2>DEMO MODE</h2>
+    <p class="hint">DEMO MODE replaces the sonar feed with clearly labelled simulated readings. It is never
+      mixed with live hardware data, and the console shows a DEMO badge at all times.</p>
+    <label class="chk"><input id="demoToggle" type="checkbox"> Enable DEMO MODE</label>
+  </section>
+
+  <section class="panel">
+    <h2>Operator authentication (optional)</h2>
+    <p class="hint">AURORA binds to <code>127.0.0.1</code> only and is not reachable from other machines.
+      Do not expose it through port forwarding, a reverse proxy or a public tunnel: the console has no login by
+      design and controls real hardware. Wi-Fi credentials live only in the ESP32 firmware and are never sent
+      to the dashboard.</p>
+  </section>
+</main>
+<script src="/static/manage.js"></script>
+</body>
+</html>

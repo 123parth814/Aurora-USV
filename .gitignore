@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+# AURORA - what should NOT go to GitHub
+# ---------------------------------------------------------------------------
+
+# Python virtual environment (1.2 GB, machine-specific, rebuild with:
+#   python -m venv .venv && .venv/Scripts/pip install -r requirements.txt)
+.venv/
+venv/
+env/
+
+# Compiled / cached Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Runtime state: live SQLite database, WAL/SHM sidecars, logs
+data/
+logs/
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Model weights - downloaded automatically on first run (see models/README.md)
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# Screenshots / recordings parked in the project root (evidence/ IS tracked)
+/*.png
+/*.jpg
+/*.jpeg
+/*.mp4
+/*.avi
+
+# Editors & OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local-only secrets, if you ever add them
+.env
+*.key
+credentials.json

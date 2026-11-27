@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURORA · TRINETRA FOUNDATION</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<header class="top">
+  <a class="brand" href="/" title="Back to the landing screen">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="8" fill="none" stroke="#3d8bff" stroke-width="1.5"/><path d="M17 17 L28 9" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="2" fill="#3fbf7f"/></svg>
+    <div>
+      <small class="org">TRINETRA FOUNDATION</small>
+      <h1>AURORA</h1>
+      <p>AUTONOMOUS SURVEILLANCE &amp; MONITORING SYSTEM</p>
+    </div>
+  </a>
+  <nav class="nav" aria-label="Console navigation">
+    <a href="/dashboard" class="on">Console</a>
+    <a href="/devices">Devices</a>
+    <a href="/network">Network</a>
+    <a href="/evidence-browser">Evidence</a>
+  </nav>
+  <div class="top-right">
+    <span id="demoBadge" class="badge demo hidden">DEMO MODE</span>
+    <span id="threatBadge" class="badge threat hidden">VERIFY DETECTION</span>
+    <span id="modeBadge" class="badge nosrc">NO SOURCE</span>
+    <span id="devCount" class="chipmini" title="Devices online: camera, sonar and AI engine">0/3 ONLINE</span>
+    <span id="rotBadge" class="chipmini">ROT 0°</span>
+    <span id="date" class="clock date">--</span>
+    <span id="clock" class="clock">--:--:--</span>
+    <button id="btnSound" class="btn ghost icon" title="Toggle alarm sounds">🔊</button>
+    <button id="btnDemo" class="btn ghost" title="Toggle DEMO MODE (simulated sonar)">DEMO</button>
+    <button id="btnFull" class="btn ghost icon" title="Full-screen video">⛶</button>
+    <button id="btnExit" class="btn ghost" title="Stop AURORA completely">Exit</button>
+  </div>
+</header>
+
+<div id="banner" class="banner hidden"></div>
+
+<main class="console">
+  <!-- ============================ LEFT: devices + controls ============================ -->
+  <aside class="col-left">
+    <section class="panel devices-panel">
+      <h2>Device monitoring</h2>
+      <div class="devcard" id="camCard">
+        <div class="dh"><i id="camDot" class="dot"></i><b>ESP32-CAM</b><em id="camState">OFFLINE</em></div>
+        <div class="dl"><span>IP</span><span id="camIp">—</span></div>
+        <div class="dl"><span>Stream</span><span id="camStream">—</span></div>
+        <div class="dl"><span>Frame</span><span id="camRes">—</span></div>
+        <div class="dl"><span>Stream FPS</span><span id="camFps">0.0</span></div>
+        <div class="dl"><span>Heartbeat</span><span id="camBeat">—</span></div>
+      </div>
+      <div class="devcard" id="sonCard">
+        <div class="dh"><i id="sonDot" class="dot"></i><b>ESP32 DEVKIT V1</b><em id="sonState">OFFLINE</em></div>
+        <div class="dl"><span>IP</span><span id="sonIp">—</span></div>
+        <div class="dl"><span>Sensor</span><span id="sonSensor">HC-SR04</span></div>
+        <div class="dl"><span>Reading</span><span id="sonDevCm">—</span></div>
+        <div class="dl"><span>Heartbeat</span><span id="sonBeat">—</span></div>
+      </div>
+      <div class="devcard" id="aiCard">
+        <div class="dh"><i id="aiDot" class="dot"></i><b>AI ENGINE</b><em id="aiState">NOT LOADED</em></div>
+        <div class="dl"><span>Model</span><span id="aiModel">YOLO11n</span></div>
+        <div class="dl"><span>Inference</span><span id="aiFps">0.0 fps</span></div>
+        <div class="dl"><span>Latency</span><span id="aiMs">—</span></div>
+        <div class="dl"><span>Compute</span><span id="aiCompute">CPU</span></div>
+      </div>
+    </section>
+
+    <section class="panel threat-panel">
+      <h2>Threat monitor</h2>
+      <div id="threatState" class="threat-state clear" role="status" aria-live="polite"><i></i><span>SECURE — no pointing detected</span></div>
+      <div class="sig" title="Live gun-signature reading of the wrist region, against the arming threshold">
+        <div class="sigbar"><i id="sigFill"></i><b id="sigThr"></b></div>
+        <div class="sigtxt"><span id="sigTxt">no arm aimed at the camera</span><span id="sigWhy"></span></div>
+      </div>
+      <div class="row">
+        <label class="chk"><input id="gunOn" type="checkbox" checked> Gun-pointing detection</label>
+        <label class="chk"><input id="alarmOn" type="checkbox" checked> Alarm sounds</label>
+      </div>
+      <label class="lbl" for="sens">Gun sensitivity <b id="sensLbl">balanced</b></label>
+      <input id="sens" type="range" min="0" max="1" step="0.05" value="0.45">
+      <div class="presets" role="group" aria-label="Sensitivity presets">
+        <button type="button" class="preset" data-sens="0.2">Strict</button>
+        <button type="button" class="preset on" data-sens="0.45">Balanced</button>
+        <button type="button" class="preset" data-sens="0.75">Sensitive</button>
+      </div>
+      <div class="sensrow"><span>strict</span><span id="sensDetail">signature ≥ 0.59 · 3 passes</span><span>sensitive</span></div>
+      <label class="chk"><input id="recOn" type="checkbox" checked> Save photo + clip on detection</label>
+      <p class="modelnote">YOLO11n has no firearm class. The pose pipeline is an aim-geometry heuristic
+        ("possible weapon", never recognition); the dedicated model on the Devices page is used only
+        when validated weights are supplied.</p>
+      <div id="evLine" class="evline hidden">
+        <span id="evCount"></span>
+        <a id="evLink" target="_blank" rel="noopener">latest</a>
+        <button id="btnEvidence" class="btn mini">All captures</button>
+      </div>
+      <div id="evPanel" class="evpanel hidden"><ul id="evList"></ul></div>
+    </section>
+
+    <section class="panel">
+      <h2>Controls</h2>
+      <div class="row">
+        <button id="btnStart" class="btn primary">Start</button>
+        <button id="btnStop" class="btn">Stop</button>
+        <button id="btnReconnect" class="btn">Reconnect</button>
+      </div>
+      <label class="lbl">Confidence threshold <b id="confVal">0.35</b></label>
+      <input id="conf" type="range" min="0.05" max="0.95" step="0.05" value="0.35">
+      <label class="chk"><input id="detOn" type="checkbox" checked> AI person detection</label>
+    </section>
+
+    <section class="panel">
+      <h2>Video source</h2>
+      <div class="tabs" id="srcTabs">
+        <button data-t="esp32" class="tab">ESP32-CAM</button>
+        <button data-t="webcam" class="tab">Webcam</button>
+        <button data-t="stream" class="tab">Stream URL</button>
+        <button data-t="file" class="tab">Video file</button>
+      </div>
+      <div class="tabbody" data-b="esp32">
+        <label class="field"><span>Camera IP / hostname</span>
+          <input id="camHost" type="text" placeholder="192.168.43.50 or aurora-cam.local" spellcheck="false" autocomplete="off">
+        </label>
+        <div class="row">
+          <label class="field small"><span>Stream port</span><input id="camPort" type="number" min="1" max="65535" value="81"></label>
+          <button id="btnCamConnect" class="btn primary">Connect camera</button>
+        </div>
+        <small class="hint">Streams from <code id="camUrlHint">http://CAMERA_IP:81/stream</code>.
+          The laptop never needs a USB cable once the firmware is flashed.</small>
+      </div>
+      <div class="tabbody hidden" data-b="webcam">
+        <div class="row"><select id="camSel"><option value="0">Camera 0</option></select>
+        <button id="btnScan" class="btn">Scan</button></div>
+        <button id="btnUseCam" class="btn primary wide">Use webcam (LIVE)</button>
+      </div>
+      <div class="tabbody hidden" data-b="stream">
+        <input id="piUrl" type="text" placeholder="http://192.168.1.50:8000/video_feed" spellcheck="false">
+        <button id="btnConnect" class="btn primary wide">Connect stream</button>
+        <small class="hint">Any MJPEG URL works here (Raspberry Pi camera server or another ESP32-CAM).</small>
+      </div>
+      <div class="tabbody hidden" data-b="file">
+        <select id="vidSel"><option value="">— saved videos —</option></select>
+        <div class="row">
+          <button id="btnUseVid" class="btn">Play selected</button>
+          <button id="btnBrowse" class="btn primary">Browse…</button>
+        </div>
+        <input id="fileIn" type="file" accept="video/*,.mp4,.avi,.mov,.mkv,.m4v,.webm,.wmv" class="hidden">
+        <small class="hint">Playback is labelled PLAYBACK / DEMO. Simulated sonar is labelled DEMO MODE.</small>
+      </div>
+      <div id="srcMsg" class="srcmsg"></div>
+    </section>
+    <ul id="log" class="log hidden"></ul>
+  </aside>
+
+  <!-- ============================ CENTRE: video ============================ -->
+  <section class="col-center">
+    <div class="feedbox" id="feedbox">
+      <img id="feed" alt="Camera feed">
+      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="vctrl">
+        <button id="btnRotate" class="vbtn" title="Rotate the video 90° (persisted)">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.2 1.6v2.9h-2.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="rotLbl">ROTATE</span>
+        </button>
+        <button id="btnAiView" class="vbtn" title="Switch between the AI-annotated picture and the original video">
+          <span id="aiViewLbl">AI VIEW</span>
+        </button>
+        <button id="btnVideoFull" class="vbtn" title="Full-screen video">⛶ FULL</button>
+      </div>
+      <div id="overlay" class="overlay hidden"></div>
+      <div class="hud"><span id="hudState">—</span><span id="hudPersons">0 persons</span></div>
+    </div>
+    <div class="stats">
+      <div class="card"><label>Source</label><b id="stCam">—</b><small id="stCamSub"></small></div>
+      <div class="card"><label>AI model</label><b id="stModel">—</b><small id="stModelSub"></small></div>
+      <div class="card"><label>Persons</label><b id="stPersons">0</b><small id="stBest"></small></div>
+      <div class="card"><label>Inference FPS</label><b id="stFps">0.0</b><small id="stMs"></small></div>
+      <div class="card" title="Pose inference runs on its own thread; it never stalls the video"><label>Threat scan</label><b id="stPose">—</b><small id="stPoseSub">background thread</small></div>
+      <div class="card"><label>Firearm model</label><b id="stGun">standby</b><small id="stGunSub"></small></div>
+      <div class="card"><label>Last detection</label><b id="stLast">—</b></div>
+    </div>
+  </section>
+
+  <!-- ============================ RIGHT: sonar ============================ -->
+  <aside class="col-right">
+    <div id="alertNote" class="alert-note hidden" role="alert" aria-live="assertive">
+      <span class="dot"></span>
+      <div class="alert-txt"><b id="alertTitle"></b><small id="alertSub"></small></div>
+      <button id="btnAck" class="btn mini ack" title="Silence this notification until the alert level changes">Acknowledge</button>
+    </div>
+    <section class="panel sonar-panel">
+      <h2>Sonar <span id="sonMode" class="chipmini">—</span></h2>
+      <div class="gaugewrap">
+        <svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="Distance gauge">
+          <circle class="gauge-bg" cx="60" cy="60" r="52"></circle>
+          <circle id="gaugeArc" class="gauge-arc" cx="60" cy="60" r="52" pathLength="100"
+                  stroke-dasharray="0 100" transform="rotate(-90 60 60)"></circle>
+        </svg>
+        <div class="gauge-center">
+          <b id="sonCm">--</b><span>cm</span>
+          <small id="sonZone">NO DATA</small>
+        </div>
+      </div>
+      <div class="gaugewrap2">
+      <div id="sonDemo" class="simline hidden">DEMO MODE · SIMULATED READINGS</div>
+      <div class="sonrow"><span>Sensor health</span><b id="sonHealth">—</b></div>
+      <div class="sonrow"><span>Last measurement</span><b id="sonLast">—</b></div>
+      <div class="sonrow"><span>Round trip</span><b id="sonLatency">—</b></div>
+      <div class="sonrow"><span>Samples</span><b id="sonSamples">0</b></div>
+      </div>
+      <canvas id="sonChart" class="sonchart" height="96" aria-label="Distance history"></canvas>
+      <div class="sonlegend"><span><i class="lg crit"></i>critical &lt; <b id="thCrit">50</b> cm</span>
+        <span><i class="lg warn"></i>warning &lt; <b id="thWarn">100</b> cm</span>
+        <span><i class="lg cau"></i>caution ≤ <b id="thCau">200</b> cm</span></div>
+      <p id="sonError" class="modelnote hidden"></p>
+      <a class="btn wide linkbtn" href="/devices#sonar">Configure thresholds</a>
+    </section>
+
+    <section class="panel">
+      <h2>Evidence</h2>
+      <div class="evsum">
+        <div><b id="evTotal">0</b><span>files</span></div>
+        <div><b id="evSize">0 MB</b><span>on disk</span></div>
+        <div><b id="evAge">30 d</b><span>retention</span></div>
+      </div>
+      <div id="evCats" class="evcats"></div>
+      <a class="btn wide linkbtn" href="/evidence-browser">Open evidence browser</a>
+    </section>
+  </aside>
+
+  <!-- ============================ BOTTOM: timeline ============================ -->
+  <section class="panel timeline-panel">
+    <div class="tl-head">
+      <h2>Event timeline</h2>
+      <div class="tl-filters" role="group" aria-label="Timeline filter">
+        <button class="tlf on" data-sev="">All</button>
+        <button class="tlf" data-sev="detection">Detections</button>
+        <button class="tlf" data-sev="warning">Sensor</button>
+        <button class="tlf" data-sev="critical">Critical</button>
+      </div>
+      <span id="tlState" class="chipmini">—</span>
+    </div>
+    <div class="tl-scroll"><table class="timeline">
+      <thead><tr><th>Time</th><th>Event</th><th>Source</th><th>Severity</th><th>Description</th><th>Conf.</th></tr></thead>
+      <tbody id="tlBody"><tr><td colspan="6" class="dim">waiting for events…</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script src="/static/sounds.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

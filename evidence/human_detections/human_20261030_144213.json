@@ -1,0 +1,12 @@
+{
+  "time": "2026-10-30T14:42:20",
+  "fps_clip": 5.1,
+  "photo": "C:\\Users\\parth\\OneDrive\\Desktop\\hackhathon_Z\\evidence\\human_detections\\human_20261030_144213.jpg",
+  "clip": "C:\\Users\\parth\\OneDrive\\Desktop\\hackhathon_Z\\evidence\\human_detections\\human_20261030_144213.mp4",
+  "alarm": {
+    "message": "HUMAN DETECTED",
+    "persons": 1,
+    "confidence": 0.907,
+    "source": ""
+  }
+}

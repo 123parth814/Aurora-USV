@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network · AURORA</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="8" fill="none" stroke="#3d8bff" stroke-width="1.5"/><path d="M17 17 L28 9" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="2" fill="#3fbf7f"/></svg>
+    <div><small class="org">TRINETRA FOUNDATION</small><h1>AURORA</h1>
+      <p>NETWORK DIAGNOSTICS</p></div>
+  </a>
+  <nav class="nav" aria-label="Console navigation">
+    <a href="/dashboard">Console</a><a href="/devices">Devices</a>
+    <a href="/network" class="on">Network</a><a href="/evidence-browser">Evidence</a>
+  </nav>
+  <div class="top-right"><span id="modeBadge" class="badge nosrc">—</span>
+    <span id="clock" class="clock">--:--:--</span></div>
+</header>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<main class="page">
+  <section class="panel">
+    <h2>Link check</h2>
+    <div class="row">
+      <button id="btnDiag" class="btn primary">Run diagnostics</button>
+      <button id="btnDiscover" class="btn">Discover devices on LAN</button>
+    </div>
+    <p class="hint">Each device is contacted over HTTP and must identify itself. A discovery scan walks the
+      local /24 on ports 81 (camera) and 80 (sonar) and can take a few seconds. Mobile hotspots often isolate
+      clients; if nothing is found, switch off AP/client isolation or use a normal router.</p>
+    <div class="diaggrid">
+      <div class="diagcard" id="diagCam">
+        <h3>ESP32-CAM</h3>
+        <div class="dl"><span>Reachable</span><span id="dCamReach">—</span></div>
+        <div class="dl"><span>Address</span><span id="dCamIp">—</span></div>
+        <div class="dl"><span>Response</span><span id="dCamMs">—</span></div>
+        <div class="dl"><span>Device ID</span><span id="dCamDev">—</span></div>
+        <p id="dCamErr" class="diagerr">—</p>
+      </div>
+      <div class="diagcard" id="diagSon">
+        <h3>ESP32 Sonar</h3>
+        <div class="dl"><span>Reachable</span><span id="dSonReach">—</span></div>
+        <div class="dl"><span>Address</span><span id="dSonIp">—</span></div>
+        <div class="dl"><span>Response</span><span id="dSonMs">—</span></div>
+        <div class="dl"><span>Device ID</span><span id="dSonDev">—</span></div>
+        <p id="dSonErr" class="diagerr">—</p>
+      </div>
+      <div class="diagcard">
+        <h3>Laptop / hotspot</h3>
+        <div class="dl"><span>Local IP</span><span id="dLocalIp">—</span></div>
+        <div class="dl"><span>Local addresses</span><span id="dLocalAll">—</span></div>
+        <div class="dl"><span>Checked</span><span id="dChecked">—</span></div>
+        <div class="dl"><span>Elapsed</span><span id="dElapsed">—</span></div>
+        <p id="dNotes" class="diagerr">—</p>
+      </div>
+    </div>
+    <div id="diagRaw" class="result hidden"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Last successful measurements</h2>
+    <div class="dl"><span>Sonar last reading</span><span id="lastSonar">—</span></div>
+    <div class="dl"><span>Sonar last success</span><span id="lastSonarAt">—</span></div>
+    <div class="dl"><span>Camera last frame</span><span id="lastCam">—</span></div>
+    <div class="dl"><span>Stream state</span><span id="lastCamState">—</span></div>
+    <div class="dl"><span>Sonar error</span><span id="lastSonarErr">—</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Discovered devices</h2>
+    <table class="timeline">
+      <thead><tr><th>Device</th><th>Name</th><th>IP</th><th>Port</th><th>Latency</th><th>Source</th></tr></thead>
+      <tbody id="discBody"><tr><td colspan="6" class="dim">no scan yet</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script src="/static/manage.js"></script>
+</body>
+</html>

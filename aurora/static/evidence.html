@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence · AURORA</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="8" fill="none" stroke="#3d8bff" stroke-width="1.5"/><path d="M17 17 L28 9" stroke="#3fbf7f" stroke-width="2"/><circle cx="17" cy="17" r="2" fill="#3fbf7f"/></svg>
+    <div><small class="org">TRINETRA FOUNDATION</small><h1>AURORA</h1>
+      <p>EVIDENCE ARCHIVE</p></div>
+  </a>
+  <nav class="nav" aria-label="Console navigation">
+    <a href="/dashboard">Console</a><a href="/devices">Devices</a>
+    <a href="/network">Network</a><a href="/evidence-browser" class="on">Evidence</a>
+  </nav>
+  <div class="top-right"><span id="clock" class="clock">--:--:--</span></div>
+</header>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<main class="page">
+  <section class="panel">
+    <h2>Storage</h2>
+    <div class="evsum">
+      <div><b id="evTotal">0</b><span>files</span></div>
+      <div><b id="evSize">0 MB</b><span>on disk</span></div>
+      <div><b id="evAge">—</b><span>retention</span></div>
+      <div><b id="evDb">—</b><span>index</span></div>
+    </div>
+    <div id="evCats" class="evcats"></div>
+    <p id="evDir" class="hint">—</p>
+  </section>
+
+  <section class="panel">
+    <h2>Browse</h2>
+    <div class="grid2">
+      <label class="field"><span>Category</span>
+        <select id="evFilterCat">
+          <option value="">All captures</option>
+          <option value="human_detections">Human detections</option>
+          <option value="firearm_detections">Potential firearm detections</option>
+          <option value="system_alerts">System alerts</option>
+          <option value="event_clips">Event clips</option>
+        </select></label>
+      <label class="field"><span>Period</span>
+        <select id="evFilterDays">
+          <option value="">All time</option>
+          <option value="1">Last 24 hours</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select></label>
+    </div>
+    <div class="row"><button id="btnEvRefresh" class="btn primary">Refresh</button></div>
+    <div id="evGrid" class="evgrid"><p class="dim">loading…</p></div>
+  </section>
+</main>
+<script src="/static/evidence.js"></script>
+</body>
+</html>
